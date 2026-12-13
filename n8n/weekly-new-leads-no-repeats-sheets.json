@@ -1,0 +1,471 @@
+{
+  "name": "Get new B2B leads with emails every week without paying for repeats, into Google Sheets with Apify",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 480,
+        "height": 760,
+        "content": "## New B2B leads every week, without repeats\n\n### Who's it for\nAnyone who runs the same lead search on a schedule and does not want to receive, or pay for, the people from last week.\n\n### How it works\n1. Every Monday (or on **Run now**) the workflow asks Apify for the last 8 successful runs of **B2B Leads Finder** (`b2bsearch/b2b-leads-finder`) in your account.\n2. A Code node holds your filters and puts the datasets of those runs into `excludeDatasets`: everyone in them is skipped and not charged.\n3. The Actor returns new people with a live email.\n4. **Only new people** remembers each `personId` across executions, which covers older runs.\n5. The rows are appended to your Google Sheet.\n\n### Setup steps\n- Add your Apify credential to both Apify nodes.\n- Edit the filters in **Search and memory**.\n- Pick the output sheet in **Append leads**.\n- Activate the workflow.\n\n### Requirements\n- Apify account. $1.50 to $3 per 1,000 leads depending on your Apify plan. **Maximum Cost per Run** in the Apify node is the hard stop.\n- Google Sheets credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+      },
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## 1. What you already have\nThe first time there are no runs, and the node still passes one empty item on. Free Apify plan keeps your 10 most recent runs, so 8 is safe.",
+        "color": 7
+      },
+      "name": "Note: memory",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## 2. Filters plus memory\nEdit the search here. `excludeDatasets` fills itself.",
+        "color": 7
+      },
+      "name": "Note: search",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## 3. New people only\nSwap the last node for your CRM or sending tool if you do not need a sheet.",
+        "color": 7
+      },
+      "name": "Note: write",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -340,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Run now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "Actor runs",
+        "operation": "Get runs",
+        "limit": 8,
+        "status": "SUCCEEDED",
+        "userActorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gZivd9twvcH2kwNQ3"
+        }
+      },
+      "name": "Last 8 runs",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        140
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const excludeDatasets = $input.all().map((i) => i.json.defaultDatasetId).filter(Boolean);\nreturn [{ json: {\n  jobTitles: ['head of marketing', 'vp marketing', 'cmo'],\n  countries: ['gb', 'ie'],\n  companySizeMin: 50,\n  companySizeMax: 200,\n  maxPerCompany: 2,\n  maxResults: 100,\n  excludeDatasets,\n} }];"
+      },
+      "name": "Search and memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gZivd9twvcH2kwNQ3",
+          "cachedResultUrl": "https://console.apify.com/actors/gZivd9twvcH2kwNQ3/input",
+          "cachedResultName": "B2B Leads Finder & Scraper — Emails, Phones, Apollo Alternative (b2bsearch/b2b-leads-finder)"
+        },
+        "maxTotalChargeUsd": 1,
+        "operation": "Run actor and get dataset",
+        "customBody": "={{ JSON.stringify($json) }}",
+        "actorSource": "store"
+      },
+      "name": "B2B Leads Finder (Apify)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "status-found",
+              "leftValue": "={{ $json._status }}",
+              "rightValue": "found",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Keep leads",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.personId }}",
+        "options": {}
+      },
+      "name": "Only new people",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        780,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fullName": "={{ $json.fullName }}",
+            "email": "={{ $json.email }}",
+            "emailType": "={{ $json.emailType }}",
+            "phone": "={{ $json.phone }}",
+            "jobTitle": "={{ $json.jobTitle }}",
+            "positionStartYear": "={{ $json.positionStartYear }}",
+            "companyName": "={{ $json.companyName }}",
+            "companyDomain": "={{ $json.companyDomain }}",
+            "companySize": "={{ $json.companySize }}",
+            "companyIndustry": "={{ $json.companyIndustry }}",
+            "fundingStage": "={{ $json.fundingStage }}",
+            "lastFundingDate": "={{ $json.lastFundingDate }}",
+            "location": "={{ $json.location }}",
+            "linkedinUrl": "={{ $json.linkedinUrl }}",
+            "twitterUrl": "={{ $json.twitterUrl }}",
+            "githubUrl": "={{ $json.githubUrl }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "emailType",
+              "displayName": "emailType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "jobTitle",
+              "displayName": "jobTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "positionStartYear",
+              "displayName": "positionStartYear",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyName",
+              "displayName": "companyName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyDomain",
+              "displayName": "companyDomain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companySize",
+              "displayName": "companySize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyIndustry",
+              "displayName": "companyIndustry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fundingStage",
+              "displayName": "fundingStage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastFundingDate",
+              "displayName": "lastFundingDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "linkedinUrl",
+              "displayName": "linkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twitterUrl",
+              "displayName": "twitterUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "githubUrl",
+              "displayName": "githubUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Append leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1000,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Last 8 runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last 8 runs": {
+      "main": [
+        [
+          {
+            "node": "Search and memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search and memory": {
+      "main": [
+        [
+          {
+            "node": "B2B Leads Finder (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "B2B Leads Finder (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Keep leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep leads": {
+      "main": [
+        [
+          {
+            "node": "Only new people",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new people": {
+      "main": [
+        [
+          {
+            "node": "Append leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run now": {
+      "main": [
+        [
+          {
+            "node": "Last 8 runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

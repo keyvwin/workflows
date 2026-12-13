@@ -5,7 +5,7 @@
       "parameters": {
         "width": 480,
         "height": 760,
-        "content": "## Find decision makers for a list of company domains\n\n### Who's it for\nOutbound and ABM teams who have target accounts as website domains and need the people to contact: founders, C-level, VPs and directors, with LinkedIn URLs, without Sales Navigator.\n\n### How it works\n1. Reads the `domain` column of your Google Sheet (acme.com).\n2. Runs **Decision Maker Finder by Domain** (`b2bsearch/domain-to-decision-makers`) on Apify for the whole list: founders and CEOs first, then C-level, VPs and directors, up to a cap per company. Rows come from a database of professional profiles, no scraping.\n3. Appends one row per person to a results sheet: name, title, seniority, company, LinkedIn URL and whether a work email is on record.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (column `domain`) and the output sheet.\n- Optional: change `roles` (founder, cxo, vp, director) and `maxPerCompany` in the Apify node body, or add `titleKeywords` such as [\"marketing\", \"sales\"].\n\n### Requirements\n- Apify account. $3.20 per 1,000 people delivered; companies with nobody matching are free rows. 100 domains at 5 people each cost at most $1.60.\n- Google Sheets credential.\n- For email addresses, pass the `linkedinUrl` column to the LinkedIn Email Finder template.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+        "content": "## Find decision makers for a list of company domains\n\n### Who's it for\nOutbound and ABM teams who have target accounts as website domains and need the people to contact: founders, C-level, VPs and directors, with LinkedIn URLs, without Sales Navigator.\n\n### How it works\n1. Reads the `domain` column of your Google Sheet (acme.com).\n2. Runs **Decision Maker Finder by Domain** (`b2bsearch/domain-to-decision-makers`) on Apify for the whole list: founders and CEOs first, then C-level, VPs and directors, up to a cap per company. Rows come from a database of professional profiles, no scraping.\n3. Appends one row per person to a results sheet: name, title, seniority, email and its type, company, year the role started, funding stage and LinkedIn URL.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (column `domain`) and the output sheet.\n- Optional: change `roles` (founder, cxo, vp, director) and `maxPerCompany` in the Apify node body, or add `titleKeywords` such as [\"marketing\", \"sales\"].\n\n### Requirements\n- Apify account. $3.20 per 1,000 people delivered, plus $4.80 per 1,000 people with an email; companies with nobody matching are free rows. 100 domains at 5 people each cost at most $4. Set `includeEmails: false` for names and titles only. **Maximum Cost per Run** in the Apify node is the hard stop.\n- Google Sheets credential.\n- For phones, pass the `linkedinUrl` column to the LinkedIn Email Finder template.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
       },
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
@@ -49,7 +49,7 @@
       "parameters": {
         "width": 420,
         "height": 300,
-        "content": "## 3. Save the people\n`hasWorkEmail` tells you who is reachable before you pay for an address.",
+        "content": "## 3. Save the people\n`email` is the address that reaches the person today, `emailType` says work or personal. `positionStartYear` shows who is new in the role.",
         "color": 7
       },
       "name": "Note: write",
@@ -120,11 +120,11 @@
           "mode": "list",
           "value": "Wiwa5fOD7HOfKdilA",
           "cachedResultUrl": "https://console.apify.com/actors/Wiwa5fOD7HOfKdilA/input",
-          "cachedResultName": "Decision Maker Finder by Domain ✅ New · CEOs, Founders & VPs (b2bsearch/domain-to-decision-makers)"
+          "cachedResultName": "LinkedIn Decision Maker Email Finder by Domain: CEOs, VPs (b2bsearch/domain-to-decision-makers)"
         },
-        "timeout": {},
+        "maxTotalChargeUsd": 5,
         "operation": "Run actor and get dataset",
-        "customBody": "={{ JSON.stringify({ domains: $json.domains, roles: ['founder', 'cxo', 'vp', 'director'], maxPerCompany: 5 }) }}",
+        "customBody": "={{ JSON.stringify({ domains: $json.domains, roles: ['founder', 'cxo', 'vp', 'director'], maxPerCompany: 5, includeEmails: true }) }}",
         "actorSource": "store"
       },
       "name": "Decision Maker Finder (Apify)",
@@ -185,10 +185,13 @@
             "fullName": "={{ $json.fullName }}",
             "jobTitle": "={{ $json.jobTitle }}",
             "seniority": "={{ $json.seniority }}",
+            "email": "={{ $json.email }}",
+            "emailType": "={{ $json.emailType }}",
             "companyName": "={{ $json.companyName }}",
-            "companyDomain": "={{ $json.companyDomain }}",
+            "domain": "={{ $json.domain }}",
+            "positionStartYear": "={{ $json.positionStartYear }}",
+            "fundingStage": "={{ $json.fundingStage }}",
             "linkedinUrl": "={{ $json.linkedinUrl }}",
-            "hasWorkEmail": "={{ $json.hasWorkEmail }}",
             "_status": "={{ $json._status }}"
           },
           "matchingColumns": [],
@@ -221,6 +224,24 @@
               "canBeUsedToMatch": true
             },
             {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "emailType",
+              "displayName": "emailType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
               "id": "companyName",
               "displayName": "companyName",
               "required": false,
@@ -230,8 +251,26 @@
               "canBeUsedToMatch": true
             },
             {
-              "id": "companyDomain",
-              "displayName": "companyDomain",
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "positionStartYear",
+              "displayName": "positionStartYear",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fundingStage",
+              "displayName": "fundingStage",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -241,15 +280,6 @@
             {
               "id": "linkedinUrl",
               "displayName": "linkedinUrl",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "hasWorkEmail",
-              "displayName": "hasWorkEmail",
               "required": false,
               "defaultMatch": false,
               "display": true,

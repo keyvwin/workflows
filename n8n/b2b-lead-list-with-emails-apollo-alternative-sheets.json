@@ -5,7 +5,7 @@
       "parameters": {
         "width": 480,
         "height": 760,
-        "content": "## Build a B2B lead list with emails from ICP filters\n\n### Who's it for\nFounders and SDRs who want a prospect list by job title, seniority, country, industry and company size, with an email on every row, without an Apollo or Sales Navigator subscription.\n\n### How it works\n1. A Set node holds your filters (edit the values).\n2. **B2B Leads Finder** (`b2bsearch/b2b-leads-finder`) on Apify searches a database of 800M+ professional profiles and returns one row per person who has an email on record: name, title, company, location, LinkedIn URL, email and its type. People without an email are skipped and not charged.\n3. The rows are appended to your Google Sheet, ready for a sequence tool.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Edit `jobTitles`, `countries`, `industries`, `companySizeMin`, `companySizeMax`, `emailType` and `maxResults` in **ICP filters**.\n- Pick the output sheet. Run again with a different sheet to grow the list; use `excludeDatasets` in the Actor to skip people from earlier runs.\n\n### Requirements\n- Apify account. $1.50–$3 per 1,000 leads depending on your Apify plan; 500 leads cost at most $1.50.\n- Google Sheets credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+        "content": "## Build a B2B lead list with emails from ICP filters\n\n### Who's it for\nFounders and SDRs who want a prospect list by job title, seniority, country, industry and company size, with an email on every row, without an Apollo or Sales Navigator subscription.\n\n### How it works\n1. A Set node holds your filters (edit the values).\n2. **B2B Leads Finder** (`b2bsearch/b2b-leads-finder`) on Apify searches a database of 800M+ professional profiles and returns one row per person who has an email on record: name, title, company, location, LinkedIn URL, email and its type. People without an email are skipped and not charged.\n3. The rows are appended to your Google Sheet, ready for a sequence tool.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Edit the values in **ICP filters**. Set `previewOnly` to true for a free count of matching people: it shows in the Apify node output, nothing is written. `includePhones: true` adds mobile numbers where they are on record.\n- Pick the output sheet. To run it every week without repeats, use the weekly template in this repository.\n\n### Requirements\n- Apify account. $1.50 to $3 per 1,000 leads depending on your Apify plan; phones add $3 to $5 per 1,000 leads that have one. Social links are free until 25 December 2026, then $0.75 to $1.50 per 1,000 leads that have one; set `includeSocialLinks` to false to leave them out. **Maximum Cost per Run** in the Apify node is the hard stop.\n- Google Sheets credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
       },
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
@@ -49,7 +49,7 @@
       "parameters": {
         "width": 420,
         "height": 300,
-        "content": "## 3. To the sheet\nColumns match what outreach tools import: name, email, title, company, LinkedIn URL.",
+        "content": "## 3. To the sheet\nName, email, title and company, plus the fields for a follow-up step: role start year, company size, funding stage, phone, X and GitHub.",
         "color": 7
       },
       "name": "Note: write",
@@ -113,8 +113,32 @@
             {
               "id": "maxResults",
               "name": "maxResults",
-              "value": 500,
+              "value": 100,
               "type": "number"
+            },
+            {
+              "id": "maxPerCompany",
+              "name": "maxPerCompany",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "includePhones",
+              "name": "includePhones",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "includeSocialLinks",
+              "name": "includeSocialLinks",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "previewOnly",
+              "name": "previewOnly",
+              "value": false,
+              "type": "boolean"
             }
           ]
         },
@@ -135,11 +159,11 @@
           "mode": "list",
           "value": "gZivd9twvcH2kwNQ3",
           "cachedResultUrl": "https://console.apify.com/actors/gZivd9twvcH2kwNQ3/input",
-          "cachedResultName": "B2B Leads Finder with Emails ✅ New · Apollo Alternative (b2bsearch/b2b-leads-finder)"
+          "cachedResultName": "B2B Leads Finder & Scraper — Emails, Phones, Apollo Alternative (b2bsearch/b2b-leads-finder)"
         },
-        "timeout": {},
+        "maxTotalChargeUsd": 5,
         "operation": "Run actor and get dataset",
-        "customBody": "={{ JSON.stringify({ jobTitles: $json.jobTitles, countries: $json.countries, industries: $json.industries, companySizeMin: $json.companySizeMin, companySizeMax: $json.companySizeMax, emailType: $json.emailType, maxResults: $json.maxResults }) }}",
+        "customBody": "={{ JSON.stringify($json) }}",
         "actorSource": "store"
       },
       "name": "B2B Leads Finder (Apify)",
@@ -200,11 +224,19 @@
             "fullName": "={{ $json.fullName }}",
             "email": "={{ $json.email }}",
             "emailType": "={{ $json.emailType }}",
+            "phone": "={{ $json.phone }}",
             "jobTitle": "={{ $json.jobTitle }}",
+            "positionStartYear": "={{ $json.positionStartYear }}",
             "companyName": "={{ $json.companyName }}",
             "companyDomain": "={{ $json.companyDomain }}",
+            "companySize": "={{ $json.companySize }}",
+            "companyIndustry": "={{ $json.companyIndustry }}",
+            "fundingStage": "={{ $json.fundingStage }}",
+            "lastFundingDate": "={{ $json.lastFundingDate }}",
             "location": "={{ $json.location }}",
-            "linkedinUrl": "={{ $json.linkedinUrl }}"
+            "linkedinUrl": "={{ $json.linkedinUrl }}",
+            "twitterUrl": "={{ $json.twitterUrl }}",
+            "githubUrl": "={{ $json.githubUrl }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -236,8 +268,26 @@
               "canBeUsedToMatch": true
             },
             {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
               "id": "jobTitle",
               "displayName": "jobTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "positionStartYear",
+              "displayName": "positionStartYear",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -263,6 +313,42 @@
               "canBeUsedToMatch": true
             },
             {
+              "id": "companySize",
+              "displayName": "companySize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyIndustry",
+              "displayName": "companyIndustry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fundingStage",
+              "displayName": "fundingStage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastFundingDate",
+              "displayName": "lastFundingDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
               "id": "location",
               "displayName": "location",
               "required": false,
@@ -274,6 +360,24 @@
             {
               "id": "linkedinUrl",
               "displayName": "linkedinUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "twitterUrl",
+              "displayName": "twitterUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "githubUrl",
+              "displayName": "githubUrl",
               "required": false,
               "defaultMatch": false,
               "display": true,

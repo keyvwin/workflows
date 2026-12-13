@@ -5,7 +5,7 @@
       "parameters": {
         "width": 480,
         "height": 760,
-        "content": "## Enrich new sign-ups by email and create the HubSpot contact\n\n### Who's it for\nProduct-led SaaS teams who get sign-ups with only an email address and want to know who the person is, where they work and what they do before routing the lead.\n\n### How it works\n1. A Webhook receives the sign-up (POST with an `email` field) from your app, a form tool or a Zap.\n2. **Reverse Email Lookup** (`b2bsearch/reverse-email-lookup`) turns the address into the person: name, job title, employer, location, LinkedIn URL. Works for personal addresses too (gmail, outlook).\n3. If a person was found, HubSpot gets a contact with the enriched fields; if not, nothing is created and nothing is charged.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Add your HubSpot credential to **Create HubSpot contact** and map the properties you use.\n- Point your sign-up form at the Webhook URL (production URL after activation).\n\n### Requirements\n- Apify account. $3.20 per 1,000 addresses resolved to a person; unknown addresses are free rows. Expect roughly 1 in 5 personal addresses and most work addresses to resolve.\n- HubSpot credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+        "content": "## Enrich new sign-ups by email and create the HubSpot contact\n\n### Who's it for\nProduct-led SaaS teams who get sign-ups with only an email address and want to know who the person is, where they work and what they do before routing the lead.\n\n### How it works\n1. A Webhook receives the sign-up (POST with an `email` field) from your app, a form tool or a Zap.\n2. **Reverse Email Lookup** (`b2bsearch/reverse-email-lookup`) turns the address into the person: name, job title, employer, location, LinkedIn URL. Works for personal addresses too (gmail, outlook).\n3. If a person was found, HubSpot gets a contact with the enriched fields; if not, nothing is created and nothing is charged.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Add your HubSpot credential to **Create HubSpot contact** and map the properties you use.\n- Point your sign-up form at the Webhook URL (production URL after activation).\n\n### Requirements\n- Apify account. From $6 per 1,000 addresses resolved to a person (less on larger plans); unknown addresses are free rows. **Maximum Cost per Run** in the Apify node is the hard stop.\n- HubSpot credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
       },
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
@@ -19,7 +19,7 @@
       "parameters": {
         "width": 420,
         "height": 300,
-        "content": "## 1. Sign-up arrives\nPOST `{ \"email\": \"jane@example.com\" }`. Add a name field if you have one: a name beside the address raises the hit rate.",
+        "content": "## 1. Sign-up arrives\nPOST `{ \"email\": \"jane@example.com\" }`.",
         "color": 7
       },
       "name": "Note: webhook",
@@ -81,9 +81,9 @@
           "mode": "list",
           "value": "ZDyCwWPNNDsFwnwnM",
           "cachedResultUrl": "https://console.apify.com/actors/ZDyCwWPNNDsFwnwnM/input",
-          "cachedResultName": "Reverse Email Lookup ✅ New · Email to LinkedIn, Name & Company (b2bsearch/reverse-email-lookup)"
+          "cachedResultName": "Reverse Email Lookup — Email to LinkedIn, Name & Company (b2bsearch/reverse-email-lookup)"
         },
-        "timeout": {},
+        "maxTotalChargeUsd": 1,
         "operation": "Run actor and get dataset",
         "customBody": "={{ JSON.stringify({ emails: [$json.body.email], compact: true }) }}",
         "actorSource": "store"
@@ -133,8 +133,8 @@
         "operation": "upsert",
         "email": "={{ $json._input.email }}",
         "additionalFields": {
-          "firstName": "={{ $json.firstName }}",
-          "lastName": "={{ $json.lastName }}",
+          "firstName": "={{ $json.fullName.split(' ')[0] }}",
+          "lastName": "={{ $json.fullName.split(' ').slice(1).join(' ') }}",
           "jobTitle": "={{ $json.jobTitle }}",
           "companyName": "={{ $json.companyName }}",
           "websiteUrl": "={{ $json.profileUrl }}"

@@ -5,7 +5,7 @@
       "parameters": {
         "width": 480,
         "height": 760,
-        "content": "## Check company email formats before you guess work emails\n\n### Who's it for\nAnyone who builds work email addresses from names: SDRs, recruiters, agencies. Guessing `first.last@` works at some companies and wastes verification credits at others. This workflow tells you which is which.\n\n### How it works\n1. Reads the `domain` column of your Google Sheet.\n2. **Company Email Format Finder** (`b2bsearch/company-email-format-finder`) reads the addresses on record for each company's current staff and reports the pattern most of them follow, how many people confirm it and the agreement. No address leaves the Actor; samples are masked.\n3. Appends one row per domain to a results sheet: pattern, example, confirmations, agreement, other patterns in use, status.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (column `domain`) and the output sheet.\n- Use `agreement` as your bar: build addresses where it is 0.8 or higher; use an email finder on record for the rest.\n\n### Requirements\n- Apify account. $0.02 per domain with a confirmed pattern; weak evidence, unknown domains and shared-hosting domains are free. 1,000 domains cost at most $20.\n- Google Sheets credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+        "content": "## Check company email formats before you guess work emails\n\n### Who's it for\n**The Actor in this template is no longer developed (it keeps working). To go from a name and a domain to a work email, use `names-to-work-emails-sheets.json` in this repository.**\n\nAnyone who builds work email addresses from names: SDRs, recruiters, agencies. Guessing `first.last@` works at some companies and wastes verification credits at others. This workflow tells you which is which.\n\n### How it works\n1. Reads the `domain` column of your Google Sheet.\n2. **Company Email Format Finder** (`b2bsearch/company-email-format-finder`) reads the addresses on record for each company's current staff and reports the pattern most of them follow, how many people confirm it and the agreement. No address leaves the Actor; samples are masked.\n3. Appends one row per domain to a results sheet: pattern, example, confirmations, agreement, other patterns in use, status.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (column `domain`) and the output sheet.\n- Use `agreement` as your bar: build addresses where it is 0.8 or higher; use an email finder on record for the rest.\n\n### Requirements\n- Apify account. $0.02 per domain with a confirmed pattern; weak evidence, unknown domains and shared-hosting domains are free. 1,000 domains cost at most $20.\n- Google Sheets credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
       },
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
@@ -120,9 +120,9 @@
           "mode": "list",
           "value": "RseVONATt3sXimyQP",
           "cachedResultUrl": "https://console.apify.com/actors/RseVONATt3sXimyQP/input",
-          "cachedResultName": "Company Email Format Finder ✅ New · Real Pattern, $0.02/domain (b2bsearch/company-email-format-finder)"
+          "cachedResultName": "Company Email Format Finder — Moved to Work Email Finder (b2bsearch/company-email-format-finder)"
         },
-        "timeout": {},
+        "maxTotalChargeUsd": 5,
         "operation": "Run actor and get dataset",
         "customBody": "={{ JSON.stringify({ domains: $json.domains, sampleLimit: 200 }) }}",
         "actorSource": "store"

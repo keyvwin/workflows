@@ -5,7 +5,7 @@
       "parameters": {
         "width": 480,
         "height": 760,
-        "content": "## Track who left your customers and where they work now\n\n### Who's it for\nCustomer success and sales teams: a champion who leaves is a churn risk at the old account and a warm lead at the new one. This workflow lists both, by company domain.\n\n### How it works\n1. Reads the `domain` column of your Google Sheet (customer websites).\n2. **Former Employees Finder** (`b2bsearch/former-employees-finder`) returns people who left those companies after a given year, with their current title, current company and its domain.\n3. Appends one row per person to a results sheet, so you can filter by seniority and reach out at the new employer.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (column `domain`) and the output sheet.\n- Optional: change `leftAfterYear`, add `titleKeywords` or `seniority` in the Apify node body.\n\n### Requirements\n- Apify account. $0.10 per page of up to 50 people; `previewOnly: true` counts for free first.\n- Google Sheets credential.\n- For the email at the new company, pass `linkedinUrl` to the LinkedIn Email Finder template.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+        "content": "## Track who left your customers and where they work now\n\n### Who's it for\nCustomer success and sales teams: a champion who leaves is a churn risk at the old account and a warm lead at the new one. This workflow lists both, by company domain.\n\n### How it works\n1. Reads the `domain` column of your Google Sheet (customer websites).\n2. **Former Employees Finder** (`b2bsearch/former-employees-finder`) returns people who left those companies after a given year, with their current title, current company and its domain.\n3. Appends one row per person to a results sheet, so you can filter by seniority and reach out at the new employer.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (column `domain`) and the output sheet.\n- First run: set `previewOnly: true` in the Apify node body. It is free and shows which company each domain matched and how many former employees it has. Then set it back to false.\n- Optional: change `leftAfterYear` and `seniority`, add `titleKeywords`.\n\n### Requirements\n- Apify account. $0.10 per page of up to 50 people, counted per company. Up to 20 domains per run. **Maximum Cost per Run** in the Apify node is the hard stop.\n- Google Sheets credential.\n- For the email at the new company, pass `linkedinUrl` to the LinkedIn Email Finder template.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
       },
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
@@ -120,11 +120,11 @@
           "mode": "list",
           "value": "dntcFC4J43uLk5cvk",
           "cachedResultUrl": "https://console.apify.com/actors/dntcFC4J43uLk5cvk/input",
-          "cachedResultName": "Former Employees Finder ✅ New · Company Alumni by Domain (b2bsearch/former-employees-finder)"
+          "cachedResultName": "Former Employees Finder — Company Alumni, Founders & Execs (b2bsearch/former-employees-finder)"
         },
-        "timeout": {},
+        "maxTotalChargeUsd": 5,
         "operation": "Run actor and get dataset",
-        "customBody": "={{ JSON.stringify({ companyDomains: $json.companyDomains, leftAfterYear: 2025, maxResults: 200 }) }}",
+        "customBody": "={{ JSON.stringify({ companyDomains: $json.companyDomains, previewOnly: false, leftAfterYear: 2026, seniority: ['founder', 'cxo', 'vp', 'director'], maxResults: 50 }) }}",
         "actorSource": "store"
       },
       "name": "Former Employees Finder (Apify)",
@@ -185,8 +185,10 @@
             "fullName": "={{ $json.fullName }}",
             "formerCompany": "={{ $json.formerCompany }}",
             "currentTitle": "={{ $json.currentTitle }}",
+            "currentSeniority": "={{ $json.currentSeniority }}",
             "currentCompany": "={{ $json.currentCompany }}",
             "currentCompanyDomain": "={{ $json.currentCompanyDomain }}",
+            "currentRoleStartYear": "={{ $json.currentRoleStartYear }}",
             "linkedinUrl": "={{ $json.linkedinUrl }}",
             "hasWorkEmail": "={{ $json.hasWorkEmail }}"
           },
@@ -220,6 +222,15 @@
               "canBeUsedToMatch": true
             },
             {
+              "id": "currentSeniority",
+              "displayName": "currentSeniority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
               "id": "currentCompany",
               "displayName": "currentCompany",
               "required": false,
@@ -231,6 +242,15 @@
             {
               "id": "currentCompanyDomain",
               "displayName": "currentCompanyDomain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currentRoleStartYear",
+              "displayName": "currentRoleStartYear",
               "required": false,
               "defaultMatch": false,
               "display": true,

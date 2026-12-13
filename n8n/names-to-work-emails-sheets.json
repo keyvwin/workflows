@@ -1,0 +1,303 @@
+{
+  "name": "Find work emails from a name and a company domain in Google Sheets with Apify (pay per result)",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 480,
+        "height": 760,
+        "content": "## Find work emails from a name and a company domain\n\n### Who's it for\nSales, partnership and recruiting teams with a list of names and companies (a speaker page, an attendee list, a CRM export) and no email addresses or LinkedIn URLs.\n\n### How it works\n1. Reads the `fullName` and `domain` columns of your Google Sheet.\n2. A Code node turns the rows into one list and drops rows without a name or a domain.\n3. **Work Email Finder** (`b2bsearch/work-email-finder`) returns the best address for each person, the other candidates and, with `verifyTopCandidate` on, a deliverability verdict.\n4. Found people are appended to a results sheet.\n\n### Setup steps\n- Add your Apify credential to the Apify node.\n- Pick the input sheet (columns `fullName` and `domain`) and the output sheet.\n- Add an IF node on `verification` before your sending tool and let only `valid` through.\n\n### Requirements\n- Apify account. $8 per 1,000 names that produce candidates, plus $6 per 1,000 checks (less on larger plans). Names with nothing found are free rows. Up to 1,000 names per run. **Maximum Cost per Run** in the Apify node is the hard stop.\n- Google Sheets credential.\n\n### Disclosure\nThe Apify Actor in this template is built by the author of the template. It is pay per result: a miss is a free row."
+      },
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -900,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## 1. Names and domains\nOne person per row: `fullName` and the company website domain (acme.com).",
+        "color": 7
+      },
+      "name": "Note: read",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -380,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## 2. One run for the whole list\nSet `verifyTopCandidate: false` in the body to skip the check and its price.",
+        "color": 7
+      },
+      "name": "Note: apify",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## 3. Save the addresses\n`email` is the best address, `verification` is the verdict of the check, `candidate_count` says how many addresses were found.",
+        "color": 7
+      },
+      "name": "Note: write",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "name": "Read names",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -120,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lookups = $input.all()\n  .filter((i) => i.json.fullName && i.json.domain)\n  .map((i) => ({ full_name: i.json.fullName, domain: i.json.domain }));\nreturn [{ json: { lookups } }];"
+      },
+      "name": "Collect names",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "FMMQhre381zsR66eM",
+          "cachedResultUrl": "https://console.apify.com/actors/FMMQhre381zsR66eM/input",
+          "cachedResultName": "Work Email Finder by Name & Domain — Pay per Found (b2bsearch/work-email-finder)"
+        },
+        "maxTotalChargeUsd": 5,
+        "operation": "Run actor and get dataset",
+        "customBody": "={{ JSON.stringify({ lookups: $json.lookups, verifyTopCandidate: true }) }}",
+        "actorSource": "store"
+      },
+      "name": "Work Email Finder (Apify)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        360,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "status-found",
+              "leftValue": "={{ $json._status }}",
+              "rightValue": "found",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Keep found",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fullName": "={{ $json._input.name }}",
+            "domain": "={{ $json._input.domain }}",
+            "email": "={{ $json.email }}",
+            "verification": "={{ $json.verification?.status }}",
+            "candidate_count": "={{ $json.candidate_count }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fullName",
+              "displayName": "fullName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "verification",
+              "displayName": "verification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "candidate_count",
+              "displayName": "candidate_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Append emails",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        840,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Read names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read names": {
+      "main": [
+        [
+          {
+            "node": "Collect names",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect names": {
+      "main": [
+        [
+          {
+            "node": "Work Email Finder (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Work Email Finder (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Keep found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep found": {
+      "main": [
+        [
+          {
+            "node": "Append emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
