@@ -1,0 +1,7 @@
+{
+  "name": "notion-crm",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "@notionhq/client": "^5.35.0" }
+}

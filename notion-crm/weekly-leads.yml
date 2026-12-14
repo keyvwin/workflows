@@ -1,0 +1,23 @@
+# Copy to .github/workflows/weekly-leads.yml in your own private repository.
+# Add NOTION_TOKEN, APIFY_TOKEN, PEOPLE_DB and COMPANIES_DB under Settings > Secrets and variables > Actions.
+name: Weekly leads to Notion
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Mondays, 07:00 UTC
+  workflow_dispatch:
+jobs:
+  leads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node crm.mjs leads && node crm.mjs enrich
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          PEOPLE_DB: ${{ secrets.PEOPLE_DB }}
+          COMPANIES_DB: ${{ secrets.COMPANIES_DB }}
+          MAX_USD: "1"

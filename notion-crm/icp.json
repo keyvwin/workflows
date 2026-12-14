@@ -1,0 +1,9 @@
+{
+  "jobTitles": ["head of marketing", "vp marketing", "cmo"],
+  "countries": ["us", "ca"],
+  "companySizeMin": 20,
+  "companySizeMax": 200,
+  "maxPerCompany": 2,
+  "maxResults": 25,
+  "includePhones": true
+}
