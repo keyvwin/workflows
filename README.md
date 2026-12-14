@@ -13,7 +13,7 @@
 | B2B lead list with emails | ICP filters to leads with an email, an Apollo alternative | [b2b-lead-list-with-emails-apollo-alternative-sheets.json](n8n/b2b-lead-list-with-emails-apollo-alternative-sheets.json) | |
 | Weekly leads, no repeats | The same ICP search every Monday; people from earlier runs are skipped and not charged | [weekly-new-leads-no-repeats-sheets.json](n8n/weekly-new-leads-no-repeats-sheets.json) | |
 | Champion tracking | Who left your customers' companies and where they work now | [former-employees-champion-tracking-sheets.json](n8n/former-employees-champion-tracking-sheets.json) | |
-| Notion CRM that finds its own leads | Builds linked Companies and People databases in Notion, adds new leads from your ICP every Monday, fills rows that have only an email | [notion-crm/](notion-crm) (Node script) | [notion-crm/README.md](notion-crm/README.md) |
+| Notion CRM that finds its own leads | Builds linked Companies and People databases in Notion, adds new leads from your ICP every Monday, fills rows that have only an email | [notion-crm/](notion-crm) (Node script) | [Notion CRM template that finds its own leads](https://dev.to/kevinhall/notion-crm-template-that-finds-its-own-leads-with-claude-code-1jgm) |
 
 Each guide has a version for Claude Code (a prompt over the Apify MCP server) and a version for n8n.
 

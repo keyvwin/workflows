@@ -28,6 +28,6 @@ node crm.mjs setup "https://www.notion.so/My-CRM-..."
 
 To run it every Monday, copy `weekly-leads.yml` to `.github/workflows/` in a private repository and add the four values as Actions secrets.
 
-Guide with prompts for Claude Code: [Notion CRM template that finds its own leads](https://dev.to/kevinhall).
+Guide with prompts for Claude Code: [Notion CRM template that finds its own leads](https://dev.to/kevinhall/notion-crm-template-that-finds-its-own-leads-with-claude-code-1jgm).
 
 Tested against the official Notion client types (API version 2026-12-01) and a local mock of both APIs.
